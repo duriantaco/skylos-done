@@ -124,3 +124,16 @@ def test_shallow_checkout_is_completed(repo, runner_temp):
     subprocess.run(["git", "clone", "-q", "--depth", "1", "--branch", "agent", origin, str(shallow)], check=True)
     code, out, text = run(shallow, runner_temp)
     assert (code, out["verdict"]) == (1, "fail"), text
+
+
+@pytest.mark.parametrize("env,message", [
+    ({"GITHUB_EVENT_NAME": "pull_request_target"}, "must not run on pull_request_target"),
+    ({"GITHUB_BASE_REF": ""}, "No pull request base found"),
+    ({"DONE_BASE": "origin/nope"}, "is not in this checkout"),
+    ({"GITHUB_EVENT_NAME": "workflow_run"}, "must not run on workflow_run"),
+    ({"DONE_SKYLOS_VERSION": "5.13.0 --index-url=http://x"}, "plain release number"),
+])
+def test_refuses_to_guess(repo, runner_temp, env, message):
+    code, out, text = run(repo, runner_temp, **env)
+    assert (code, out["verdict"]) == (2, "error"), text
+    assert message in text
