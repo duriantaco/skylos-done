@@ -1,0 +1,41 @@
+name: "Skylos Done: check that your coding agent really finished"
+description: "Runs your tests and fails the pull request if a coding agent deleted or skipped tests, or wrote code only to pass them."
+author: "duriantaco"
+
+branding:
+  icon: "check-circle"
+  color: "green"
+
+inputs:
+  base:
+    description: "What to compare with. Default: the branch the pull request merges into."
+    required: false
+    default: ""
+  path:
+    description: "Repository to check."
+    required: false
+    default: "."
+  skylos-version:
+    description: "Skylos release to install from PyPI."
+    required: false
+    default: "5.13.0"
+
+outputs:
+  verdict:
+    description: "pass, fail (a blocking check failed or did not finish) or error (Skylos could not run)"
+    value: ${{ steps.done.outputs.verdict }}
+  receipt:
+    description: "Path to the JSON receipt, empty when none was written"
+    value: ${{ steps.done.outputs.receipt }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run skylos done
+      id: done
+      shell: bash
+      env:
+        DONE_BASE: ${{ inputs.base }}
+        DONE_PATH: ${{ inputs.path }}
+        DONE_SKYLOS_VERSION: ${{ inputs.skylos-version }}
+      run: bash "$GITHUB_ACTION_PATH/run.sh"
