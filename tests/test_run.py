@@ -60,7 +60,7 @@ def repo(tmp_path):
 def run(repo, runner_temp, **env):
     output = repo.parent / "output"
     output.write_text("")
-    clean = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "SKYLOS", "PYTEST", "CLAUDE"))}
+    clean = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "DONE_BASE", "DONE_PATH", "SKYLOS", "PYTEST", "CLAUDE"))}
     clean |= {
         "PATH": f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}",
         "RUNNER_TEMP": runner_temp,
